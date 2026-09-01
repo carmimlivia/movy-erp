@@ -1,3 +1,23 @@
+## Resumo da Sprint
+
+**Sprint:** 00
+
+**Objetivo:**
+Fundação do projeto.
+
+**Status:** ✅ Concluída
+
+**Arquivos criados:** 6
+
+**ADRs criados:** 1
+
+**Domínios implementados:** 0
+
+**Módulos implementados:** 0
+
+**Próxima Sprint:**
+Configuração do ambiente Docker + Laravel + React.
+
 # Sprint 0 --- Context Recovery
 
 **Projeto:** Movy ERP\
