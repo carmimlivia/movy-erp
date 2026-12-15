@@ -75,9 +75,35 @@ O sistema será desenvolvido priorizando:
 
 ---
 
+## ▶️ Como rodar (desenvolvimento)
+
+Pré-requisitos: Docker (no Windows, Docker Desktop com WSL2).
+
+```bash
+cp .env.example .env
+# preencha DB_PASSWORD, DB_MIGRADOR_PASSWORD e REDIS_PASSWORD (guarde no gerenciador de senhas)
+docker compose run --rm --no-deps backend php artisan key:generate --show
+# cole o valor em APP_KEY no .env
+docker compose up -d
+docker compose exec backend php artisan movy:usuario exemplo admin@empresa.exemplo "Administrador"
+```
+
+- Interface: http://localhost:5173 (empresa: `exemplo`)
+- API: http://localhost:8000/api
+
+O cliente `exemplo` é de demonstração, com dados fictícios, e só é criado fora de produção.
+
+---
+
 ## 🚧 Status
 
-Em desenvolvimento.
+Sprint 1 — fundação técnica e núcleo:
+
+- Docker Compose com PostgreSQL 16, Redis, Laravel e React;
+- banco multiempresa com isolamento por Row Level Security (ADR-003);
+- login com duas etapas, perfis e permissões, parâmetros por cliente, auditoria imutável, LGPD;
+- cadastros de pessoas e produtos, alíquotas de ICMS por UF com base legal, exportação CSV;
+- testes automáticos da API e CI no GitHub Actions.
 
 ---
 
