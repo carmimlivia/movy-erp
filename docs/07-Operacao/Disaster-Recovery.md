@@ -187,7 +187,17 @@ Os exemplos abaixo usam `postgres` como serviço e variáveis do `.env`. Ajustar
 
 Interromper gravações da aplicação durante a restauração. Recriar apenas o banco de destino confirmado. Não executar comandos de exclusão contra servidor, volume ou banco não verificado.
 
-Quando o Compose estiver finalizado, registrar aqui o comando oficial de criação do banco e a política de ownership. Até lá, confirmar manualmente `DB_DATABASE` e `DB_USERNAME` antes de qualquer substituição.
+Política de ownership (Sprint 1):
+
+- o volume novo do Compose cria o banco `DB_DATABASE`, cujo dono é `DB_MIGRADOR_USERNAME` (superusuário do container);
+- o script `docker/postgres/01-usuario-app.sh` cria o usuário da aplicação `DB_USERNAME` (sem BYPASSRLS);
+- os papéis `movy_owner` e `movy_app` são criados pela migration. Antes de restaurar um dump num volume novo, criá-los e ligar o usuário da aplicação:
+
+```powershell
+docker compose exec -T postgres psql --dbname=<DB_DATABASE> --username=<DB_MIGRADOR_USERNAME> --command="CREATE ROLE movy_owner NOLOGIN; CREATE ROLE movy_app NOLOGIN; GRANT movy_app TO <DB_USERNAME>;"
+```
+
+Nos comandos de restauração abaixo, usar `--username=<DB_MIGRADOR_USERNAME>`. Confirmar `DB_DATABASE` antes de qualquer substituição.
 
 ### 10.3 Restaurar dump custom ou tar
 
@@ -213,7 +223,7 @@ docker compose exec -T postgres psql --dbname=<DB_DATABASE> --username=<DB_USERN
 Depois, executar migrations pendentes somente quando o procedimento da versão restaurada exigir:
 
 ```powershell
-docker compose exec -T backend php artisan migrate --force
+docker compose exec -T backend php artisan migrate --database=migrador --force
 ```
 
 Confirmar previamente o nome do serviço `backend`. Não executar seeders sobre dados restaurados, salvo quando a documentação da versão exigir explicitamente.
@@ -263,7 +273,7 @@ docker compose logs --tail 100
 
 ```powershell
 docker compose exec -T backend php artisan about
-docker compose exec -T backend php artisan migrate:status
+docker compose exec -T backend php artisan migrate:status --database=migrador
 ```
 
 Executar também a suíte de testes definida pelo projeto quando estiver disponível.
